@@ -28,6 +28,21 @@ small,.muted{color:var(--muted)}
 .dot{display:inline-block;min-width:22px;height:22px;line-height:22px;padding:0 7px;margin-left:8px;border-radius:999px;background:#e0102a;color:#fff;font-size:.8rem;font-weight:700;text-align:center;vertical-align:middle;animation:pulsa 1.6s ease-in-out infinite}
 @keyframes pulsa{0%,100%{box-shadow:0 0 0 0 #e0102a66}50%{box-shadow:0 0 0 6px #e0102a00}}
 .card.nova{border-left:6px solid #e0102a}
+
+.ok{background:#eaf8e2;border:1px solid #b9e3a3;border-radius:10px;padding:12px 14px;margin:0 0 12px;font-weight:600;color:#1d4a0c}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.chip{border:1px solid #b9c0dc;background:#fff;color:var(--navy);border-radius:999px;padding:9px 15px;font:inherit;font-weight:600;cursor:pointer}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.datas{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.dist{display:flex;height:24px;border-radius:6px;overflow:hidden;gap:2px;margin:6px 0 8px}
+.dist i{display:block;height:100%;min-width:3px}
+.leg{list-style:none;padding:0;margin:4px 0 10px;display:grid;gap:5px}
+.leg li{display:flex;gap:8px;align-items:center}
+.leg .sw{width:12px;height:12px;border-radius:3px;flex:none}
+.leg span.n{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--muted)}
+.graf svg{width:100%;height:auto;display:block}
+.graf .tip{min-height:1.5em;margin:4px 0 0;font-size:.92rem;color:var(--text)}
+.graf h3{margin-bottom:2px}
 .resposta{background:#e9f7f6;border:1px solid #bfe8e5;border-radius:10px;padding:10px 12px;margin-top:10px}
 .wrap{max-width:760px;margin:0 auto;padding:16px}
 .centro{max-width:420px;margin:8vh auto;padding:16px}
@@ -99,7 +114,7 @@ const CONFIG = {
 const sb = supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY);
 const app = document.getElementById('app');
 const S = { user:null, perfil:null, idosos:[], vinculos:[], idosoId:null, tab:null, tok:0,
-            selId:null, bolData:null, histId:null, finId:'', faltamTermo:[], msgLogin:'', cacheAvisos:[], novas:0 };
+            selId:null, bolData:null, histId:null, finId:'', faltamTermo:[], msgLogin:'', cacheAvisos:[], novas:0, gest:{ idoso:'', per:'7', ini:'', fim:'' } };
 let alertaTimer = null;
 
 /* ======================= UTILITÁRIOS ======================= */
@@ -263,9 +278,8 @@ function tabsDoPerfil(){
     if(ehResponsavel()) t.push(['financeiro','Financeiro']);
     t.push(['contato','Contato']); return t;
   }
-  const t = [['boletim','Boletim do dia'],['historico','Histórico'],['avisos','Avisos']];
-  if(p === 'admin') t.push(['idosos','Residentes'],['familias','Famílias'],['financeiro','Financeiro'],['painel','Painel']);
-  return t;
+  if(p === 'equipe') return [['boletim','Boletim do dia'],['historico','Histórico'],['avisos','Avisos'],['mensagens','Mensagens']];
+  return [['boletim','Boletim do dia'],['historico','Histórico'],['avisos','Avisos'],['idosos','Residentes'],['familias','Famílias'],['financeiro','Financeiro'],['mensagens','Mensagens'],['atividades','Atividades'],['painel','Painel']];
 }
 function shell(){
   const tabs = tabsDoPerfil();
@@ -275,28 +289,28 @@ function shell(){
     <div><strong>${esc(CONFIG.NOME_CASA)}</strong><small>${esc(S.perfil.nome)} · ${esc(ROT.papel[S.perfil.papel])}</small></div>
     <button class="btn ghost light sm" data-act="sair">Sair</button>
   </header>
-  <nav class="tabs">${tabs.map(([k,n])=>`<button data-act="aba" data-tab="${k}" class="${k===S.tab?'on':''}">${esc(n)}${k==='painel'?badgeHtml():''}</button>`).join('')}</nav>
+  <nav class="tabs">${tabs.map(([k,n])=>`<button data-act="aba" data-tab="${k}" class="${k===S.tab?'on':''}">${esc(n)}${k==='mensagens'?badgeHtml():''}</button>`).join('')}</nav>
   <main id="main" class="wrap"></main>`;
   abrirAba();
   iniciarAlerta();
 }
 
-/* ---------- alerta de mensagens novas (só administrador) ---------- */
+/* ---------- alerta de mensagens novas (administrador e equipe) ---------- */
 const badgeHtml = () => S.novas > 0 ? `<span class="dot" title="Mensagens sem resposta">${S.novas>99?'99+':S.novas}</span>` : '';
 function desenharAlerta(){
-  const b = document.querySelector('.tabs [data-tab="painel"]');
-  if(b) b.innerHTML = 'Painel' + badgeHtml();
+  const b = document.querySelector('.tabs [data-tab="mensagens"]');
+  if(b) b.innerHTML = 'Mensagens' + badgeHtml();
   document.title = (S.novas>0 ? `(${S.novas}) ` : '') + CONFIG.NOME_CASA;
 }
 async function atualizarAlerta(){
-  if(!S.perfil || S.perfil.papel!=='admin') return;
+  if(!S.perfil || !['admin','equipe'].includes(S.perfil.papel)) return;
   const { count, error } = await sb.from('mensagens').select('id',{count:'exact',head:true}).eq('respondida',false);
   if(error) return;
   S.novas = count || 0; desenharAlerta();
 }
 function iniciarAlerta(){
   pararAlerta();
-  if(!S.perfil || S.perfil.papel!=='admin') return;
+  if(!S.perfil || !['admin','equipe'].includes(S.perfil.papel)) return;
   atualizarAlerta();
   alertaTimer = setInterval(atualizarAlerta, 60000);
 }
@@ -325,11 +339,11 @@ function seletorIdoso(){
   if(S.idosos.length < 2) return `<h2>${esc(nomeIdoso(S.idosoId))}</h2>`;
   return `<label>Residente<select data-change="idoso">${S.idosos.map(i=>`<option value="${i.id}" ${i.id===S.idosoId?'selected':''}>${esc(i.nome)}</option>`).join('')}</select></label>`;
 }
-const seletorStaff = (nameChange, cur, vazio) =>
-  `<select name="idoso" data-change="${nameChange}">${vazio?`<option value="">${esc(vazio)}</option>`:''}${ativos().map(i=>`<option value="${i.id}" ${i.id===cur?'selected':''}>${esc(i.nome)}</option>`).join('')}</select>`;
+const seletorStaff = (nameChange, cur, vazio, req) =>
+  `<select name="idoso" data-change="${nameChange}"${req?' required':''}>${vazio?`<option value="">${esc(vazio)}</option>`:''}${ativos().map(i=>`<option value="${i.id}" ${i.id===cur?'selected':''}>${esc(i.nome)}</option>`).join('')}</select>`;
 
 /* ======================= COMPONENTES ======================= */
-function boletimCard(b, fotos){
+function boletimCard(b, fotos, autor){
   const med = b.medicacao_administrada===true ? 'Sim' : b.medicacao_administrada===false ? 'Não' : '—';
   const url = fotos && b.foto_path ? safeUrl(fotos[b.foto_path]) : '';
   return `<article class="card">
@@ -343,6 +357,7 @@ function boletimCard(b, fotos){
     ${b.atividades?`<p><b>Atividades:</b> ${esc(b.atividades)}</p>`:''}
     ${b.observacoes?`<p><b>Observações:</b> ${esc(b.observacoes)}</p>`:''}
     ${url?`<a href="${esc(url)}" target="_blank" rel="noopener"><img class="foto" src="${esc(url)}" alt="Foto do dia" loading="lazy"></a>`:''}
+  ${autor?`<small class="muted">${autor}</small>`:''}
   </article>`;
 }
 function avisoCard(a, extra){
@@ -400,7 +415,10 @@ VIEWS.avisos = async () => {
   const agora = Date.now();
   const prox = avs.filter(a=>a.data_evento && new Date(a.data_evento)>=agora).sort((a,b)=>new Date(a.data_evento)-new Date(b.data_evento));
   const admin = S.perfil.papel==='admin';
-  const extra = a => admin ? `<div class="row no-print">${a.urgente&&a.idoso_id?`<button class="btn sm" data-act="whatsapp" data-id="${a.id}">Avisar famílias (WhatsApp)</button>`:''}<button class="btn sm ghost" data-act="delAviso" data-id="${a.id}">Excluir</button></div>` : '';
+  const perfisAv = staff ? await q(sb.from('perfis').select('id,nome')) : [];
+  const nmAv = id => (perfisAv.find(p=>p.id===id)||{}).nome || '—';
+  const autorAv = a => staff && a.criado_por ? `<small class="muted">Publicado por ${esc(nmAv(a.criado_por))}</small>` : '';
+  const extra = a => autorAv(a) + (admin ? `<div class="row no-print">${a.urgente&&a.idoso_id?`<button class="btn sm" data-act="whatsapp" data-id="${a.id}">Avisar famílias (WhatsApp)</button>`:''}<button class="btn sm ghost" data-act="delAviso" data-id="${a.id}">Excluir</button></div>` : '');
   const form = staff ? `
     <form class="card" data-form="aviso">
       <h2>Novo aviso</h2>
@@ -485,12 +503,15 @@ FORMS.contato = async (f, fd) => {
 VIEWS.boletim = async () => {
   const at = ativos();
   if(!at.length) return `<div class="card">Nenhum residente ativo cadastrado. ${S.perfil.papel==='admin'?'Cadastre em <b>Residentes</b>.':'Peça ao administrador para cadastrar.'}</div>`;
-  if(!at.some(i=>i.id===S.selId)) S.selId = at[0].id;
-  const data = S.bolData || hojeISO();
-  const b = (await q(sb.from('boletins').select('*').eq('idoso_id',S.selId).eq('data',data).limit(1)))[0];
+  const fresh = S.bolFresh; S.bolFresh = null;   // logo após salvar: tudo zerado, inclusive residente e data (uso único)
+  if(fresh){ S.selId = ''; S.bolData = ''; }
+  else if(S.selId && !at.some(i=>i.id===S.selId)) S.selId = at[0].id;
+  const data = S.bolData ?? hojeISO();
+  const b = (S.selId && data) ? (await q(sb.from('boletins').select('*').eq('idoso_id',S.selId).eq('data',data).limit(1)))[0] : null;
   const med = b ? (b.medicacao_administrada===true?'sim':b.medicacao_administrada===false?'nao':'') : '';
-  return `<form class="card" data-form="boletim"><h2>Boletim do dia</h2>
-    <div class="grid2"><label>Residente${seletorStaff('bol-sel', S.selId)}</label>
+  return `${fresh?`<div class="ok" role="status">✔ ${esc(fresh)}</div>`:''}<form class="card" data-form="boletim"><h2>Boletim do dia</h2>
+    ${fresh?'<input type="hidden" name="blank" value="1">':''}
+    <div class="grid2"><label>Residente${seletorStaff('bol-sel', S.selId, '— selecione —', true)}</label>
     <label>Data<input type="date" name="data" value="${esc(data)}" max="${hojeISO()}" data-change="bol-sel" required></label></div>
     ${b?'<div class="info">Já existe boletim para este dia. Ao salvar, ele será atualizado.</div>':''}
     <div class="grid2">
@@ -509,7 +530,7 @@ VIEWS.boletim = async () => {
     ${b&&b.foto_path?'<p class="muted"><small>Já existe uma foto neste boletim. Enviar outra substitui a exibida.</small></p>':''}
     <button class="btn full navy" type="submit">Salvar boletim</button></form>`;
 };
-CHANGES['bol-sel'] = el => { const f = el.closest('form'); S.selId = f.elements.idoso.value; S.bolData = f.elements.data.value || hojeISO(); abrirAba(); };
+CHANGES['bol-sel'] = el => { const f = el.closest('form'); S.selId = f.elements.idoso.value; S.bolData = f.elements.data.value; abrirAba(); };
 FORMS.boletim = async (f, fd) => {
   const idoso = fd.get('idoso'), data = fd.get('data');
   const row = {
@@ -518,6 +539,10 @@ FORMS.boletim = async (f, fd) => {
     atividades: String(fd.get('atividades')||'').trim()||null, observacoes: String(fd.get('observacoes')||'').trim()||null,
     registrado_por: S.user.id
   };
+  if(fd.get('blank')){   // formulário zerado: evita apagar sem querer um boletim que já existe
+    const ja = (await q(sb.from('boletins').select('id').eq('idoso_id',idoso).eq('data',data).limit(1)))[0];
+    if(ja && !confirm('Já existe boletim deste residente nesta data. Substituir pelo que está preenchido agora?')) return;
+  }
   const file = f.querySelector('input[type=file]').files[0];
   if(file){
     const blob = await comprimir(file), path = `${idoso}/${uid()}.jpg`;
@@ -526,7 +551,7 @@ FORMS.boletim = async (f, fd) => {
     row.foto_path = path;
   }
   await q(sb.from('boletins').upsert(row, { onConflict:'idoso_id,data' }));
-  toast('Boletim salvo.'); S.bolData = data; abrirAba();
+  toast('Boletim salvo.'); S.bolFresh = `Boletim de ${nomeIdoso(idoso)} salvo em ${fmtData(data)}. Para o próximo registro, selecione o residente e a data.`; abrirAba();
 };
 
 /* ---------- Equipe: histórico ---------- */
@@ -536,8 +561,11 @@ VIEWS.historico = async () => {
   if(!at.some(i=>i.id===S.histId)) S.histId = at[0].id;
   const bols = await q(sb.from('boletins').select('*').eq('idoso_id',S.histId).order('data',{ascending:false}).limit(30));
   const fotos = await urlsFotos(bols.map(b=>b.foto_path));
+  const perfis = await q(sb.from('perfis').select('id,nome'));
+  const nm = id => (perfis.find(p=>p.id===id)||{}).nome || '—';
+  const autor = b => b.registrado_por ? `Registrado por ${esc(nm(b.registrado_por))}` + (b.atualizado_por && b.atualizado_por!==b.registrado_por ? ` · atualizado por ${esc(nm(b.atualizado_por))} em ${fmtDataHora(b.atualizado_em)}` : '') : '';
   return `<label>Residente${seletorStaff('hist-sel', S.histId)}</label><h2>Histórico</h2>` +
-    (bols.length ? bols.map(b=>boletimCard(b,fotos)).join('') : '<div class="card muted">Nenhum boletim ainda.</div>');
+    (bols.length ? bols.map(b=>boletimCard(b,fotos,autor(b))).join('') : '<div class="card muted">Nenhum boletim ainda.</div>');
 };
 CHANGES['hist-sel'] = el => { S.histId = el.value; abrirAba(); };
 
@@ -631,14 +659,123 @@ CHANGES['fin-status'] = async el => { try{ await q(sb.from('financeiro').update(
 ACTS.delFin = async el => { if(!confirm('Excluir este lançamento?')) return; await q(sb.from('financeiro').delete().eq('id',el.dataset.id)); toast('Lançamento excluído.'); abrirAba(); };
 
 /* ---------- Admin: painel ---------- */
+/* ---------- Painel: gestão (gráficos) ---------- */
+const COR = { verde:'#78D64A', azul:'#5791CF', navy:'#1B2262', rosa:'#D70064', ni:'#aab2d0', sb:'#e6e9f4' };
+const GRAFICOS = [
+  { k:'humor', titulo:'Humor', cats:[['otimo','Ótimo',COR.verde],['bom','Bom',COR.azul],['regular','Regular',COR.navy],['ruim','Ruim',COR.rosa]] },
+  { k:'alimentacao', titulo:'Alimentação', cats:[['boa','Boa',COR.verde],['parcial','Parcial',COR.navy],['recusou','Recusou',COR.rosa]] },
+  { k:'sono', titulo:'Sono', cats:[['bom','Bom',COR.verde],['regular','Regular',COR.navy],['ruim','Ruim',COR.rosa]] },
+  { k:'medicacao_administrada', titulo:'Medicação do dia', cats:[['true','Administrada',COR.verde],['false','Não administrada',COR.rosa]] },
+];
+const addDias = (iso, n) => { const [y,m,d] = iso.split('-').map(Number); const t = new Date(y, m-1, d+n);
+  return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'); };
+const listaDias = (ini, fim) => { const out=[]; for(let d=ini; d<=fim && out.length<400; d=addDias(d,1)) out.push(d); return out; };
+const curto = iso => iso.slice(8,10)+'/'+iso.slice(5,7);
+function periodoGest(){
+  const g = S.gest, hoje = hojeISO();
+  if(g.per==='custom'){
+    if(!g.ini || !g.fim) return { erro:'Escolha a data inicial e a final e toque em Aplicar.' };
+    if(g.ini > g.fim) return { erro:'A data inicial não pode ser depois da final.' };
+    const fim = g.fim > hoje ? hoje : g.fim;
+    if(g.ini > fim) return { erro:'O período escolhido está no futuro.' };
+    if(listaDias(g.ini, fim).length > 92) return { erro:'Escolha um período de até 92 dias (cerca de 3 meses).' };
+    return { ini:g.ini, fim };
+  }
+  const n = Number(g.per) || 7;
+  return { ini:addDias(hoje, -(n-1)), fim:hoje };
+}
+async function boletinsPeriodo(ini, fim, idoso){
+  let out = [], de = 0;
+  for(;;){
+    let qy = sb.from('boletins').select('idoso_id,data,humor,alimentacao,sono,medicacao_administrada')
+      .gte('data', ini).lte('data', fim).order('data').order('idoso_id');
+    if(idoso) qy = qy.eq('idoso_id', idoso);
+    const parte = await q(qy.range(de, de+999));
+    out = out.concat(parte);
+    if(parte.length < 1000) break;
+    de += 1000;
+  }
+  return out;
+}
+const valCat = v => (v===null || v===undefined) ? 'ni' : String(v);
+function graficoHtml(def, rows, dias, nRes){
+  const tot = {}; const porDia = {};
+  rows.forEach(r => { const c = valCat(r[def.k]); tot[c] = (tot[c]||0)+1; (porDia[r.data] = porDia[r.data] || {})[c] = ((porDia[r.data]||{})[c]||0)+1; });
+  const registrados = rows.length;
+  const catsDist = def.cats.concat(tot.ni ? [['ni','Não informado',COR.ni]] : []);
+  const pct = n => registrados ? Math.round(n*100/registrados) : 0;
+  const dist = registrados
+    ? `<div class="dist" role="img" aria-label="${esc(def.titulo)}: distribuição no período">${catsDist.filter(c=>tot[c[0]]).map(c=>`<i style="width:${tot[c[0]]*100/registrados}%;background:${c[2]}"></i>`).join('')}</div>`
+    : '';
+  const leg = `<ul class="leg">${catsDist.map(c=>`<li><span class="sw" style="background:${c[2]}"></span>${esc(c[1])}<span class="n">${tot[c[0]]||0} · ${pct(tot[c[0]]||0)}%</span></li>`).join('')}</ul>`;
+  // colunas por dia
+  const W=600, H=190, L=40, B=34, T=10, R=4, pw=W-L-R, ph=H-T-B, n=dias.length, slot=pw/n, bw=Math.max(1.5, slot-(slot>10?3:1));
+  const ordem = def.cats.concat([['ni','Não informado',COR.ni],['sb','Sem boletim',COR.sb]]);
+  const y = v => T + ph - (v/nRes)*ph;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(def.titulo)} por dia">`;
+  const marcas = nRes>=4 ? [0, Math.round(nRes/2), nRes] : [0, nRes];
+  marcas.forEach(v => { svg += `<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#dfe3f0" stroke-width="1"/><text x="${L-6}" y="${y(v)+7}" text-anchor="end" font-size="22" fill="#667">${v}</text>`; });
+  const passo = Math.ceil(n/5);
+  dias.forEach((d, i) => {
+    const x = L + i*slot + (slot-bw)/2;
+    const c = Object.assign({}, porDia[d] || {});
+    const feitos = Object.values(c).reduce((a,b)=>a+b,0);
+    if(nRes-feitos > 0) c.sb = nRes-feitos;
+    let acc = 0;
+    ordem.forEach(o => { const v = c[o[0]]||0; if(!v) return; const h = (v/nRes)*ph;
+      svg += `<rect x="${x.toFixed(1)}" y="${(T+ph-(acc+v)/nRes*ph).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(h-1,1).toFixed(1)}" fill="${o[2]}"/>`; acc += v; });
+    const partes = ordem.filter(o=>c[o[0]]).map(o => nRes===1 ? o[1] : `${o[1]}: ${c[o[0]]}`);
+    const tip = `${curto(d)} — ${partes.join(' · ')}`;
+    svg += `<rect x="${(L+i*slot).toFixed(1)}" y="${T}" width="${slot.toFixed(1)}" height="${ph}" fill="transparent" data-act="gtip" data-k="${def.k}" data-tip="${esc(tip)}" style="cursor:pointer"/>`;
+    if(i % passo === 0) svg += `<text x="${(x+bw/2).toFixed(1)}" y="${H-6}" text-anchor="middle" font-size="22" fill="#667">${curto(d)}</text>`;
+  });
+  svg += '</svg>';
+  return `<div class="card graf"><h3>${esc(def.titulo)}</h3>
+    ${registrados ? dist + leg : '<p class="muted">Sem boletins no período.</p>'}
+    ${svg}<p class="tip" id="tip-${def.k}">Toque numa coluna para ver o dia.</p>
+    <small class="muted">Cinza claro = dia sem boletim.</small></div>`;
+}
+async function gestaoHtml(){
+  const g = S.gest;
+  const sel = ativos();
+  const filtros = `<div class="card"><h2>Gestão do cuidado</h2>
+    <label>Residente<select data-change="gidoso"><option value="">Todos os residentes</option>${sel.map(i=>`<option value="${esc(i.id)}"${g.idoso===i.id?' selected':''}>${esc(i.nome)}</option>`).join('')}</select></label>
+    <label>Período</label>
+    <div class="chips">${[['7','Últimos 7 dias'],['15','Últimos 15 dias'],['30','Último mês'],['custom','Escolher período']].map(([v,t])=>`<button type="button" class="chip${g.per===v?' on':''}" data-act="gper" data-v="${v}">${t}</button>`).join('')}</div>
+    ${g.per==='custom'?`<div class="datas"><label>De<input type="date" id="g-ini" value="${esc(g.ini)}" max="${hojeISO()}"></label><label>Até<input type="date" id="g-fim" value="${esc(g.fim)}" max="${hojeISO()}"></label></div><button type="button" class="btn sm navy" style="margin-top:10px" data-act="gcustom">Aplicar</button>`:''}</div>`;
+  const per = periodoGest();
+  if(per.erro) return filtros + `<div class="card muted">${esc(per.erro)}</div>`;
+  const alvo = g.idoso ? sel.filter(i=>i.id===g.idoso) : sel;
+  const ids = new Set(alvo.map(i=>i.id));
+  const rows = (await boletinsPeriodo(per.ini, per.fim, g.idoso)).filter(r=>ids.has(r.idoso_id));
+  const dias = listaDias(per.ini, per.fim), nRes = Math.max(alvo.length, 1);
+  const cob = Math.round(rows.length*100/(nRes*dias.length));
+  const med = rows.filter(r=>r.medicacao_administrada!==null);
+  const medSim = med.filter(r=>r.medicacao_administrada===true).length;
+  const atencao = rows.filter(r=>r.humor==='ruim'||r.sono==='ruim'||r.alimentacao==='recusou'||r.medicacao_administrada===false).length;
+  const quem = g.idoso ? nomeIdoso(g.idoso) : 'Todos os residentes';
+  return filtros + `<p class="muted"><small>${esc(quem)} · ${fmtData(per.ini)} a ${fmtData(per.fim)} (${dias.length} dias)</small></p>
+    <div class="stats">
+      <div class="stat"><b>${rows.length}</b>boletins no período</div>
+      <div class="stat"><b>${cob}%</b>dos dias com boletim</div>
+      <div class="stat"><b>${med.length?Math.round(medSim*100/med.length)+'%':'—'}</b>medicação administrada</div>
+      <div class="stat"><b>${atencao}</b>registros com atenção</div></div>
+    <p class="muted"><small>Atenção = humor ruim, sono ruim, alimentação recusada ou medicação não administrada.</small></p>
+    ${GRAFICOS.map(d=>graficoHtml(d, rows, dias, nRes)).join('')}`;
+}
+async function recarregarGestao(){ const box = document.getElementById('gestao'); if(box) box.innerHTML = await gestaoHtml(); }
+ACTS.gper = async el => { S.gest.per = el.dataset.v; if(S.gest.per==='custom' && !S.gest.fim){ S.gest.fim = hojeISO(); S.gest.ini = addDias(hojeISO(), -29); } await recarregarGestao(); };
+ACTS.gcustom = async () => { const a = document.getElementById('g-ini'), b = document.getElementById('g-fim'); S.gest.ini = a ? a.value : ''; S.gest.fim = b ? b.value : ''; await recarregarGestao(); };
+CHANGES.gidoso = async el => { S.gest.idoso = el.value; await recarregarGestao(); };
+ACTS.gtip = el => { const t = document.getElementById('tip-'+el.dataset.k); if(t) t.textContent = el.dataset.tip; };
+
 VIEWS.painel = async () => {
   await carregarIdosos();
   const hoje = hojeISO();
-  const [b7, hojeBol, ultimos, msgs, perfis, vincs, aceites] = await Promise.all([
+  const [b7, hojeBol, ultimos, perfis, vincs, aceites] = await Promise.all([
     q(sb.from('boletins').select('id').gte('data', diasAtras(7))),
     q(sb.from('boletins').select('idoso_id').eq('data', hoje)),
     q(sb.from('boletins').select('id,idoso_id,data').order('data',{ascending:false}).limit(8)),
-    q(sb.from('mensagens').select('*').order('criado_em',{ascending:false}).limit(20)),
     q(sb.from('perfis').select('id,nome')),
     q(sb.from('familiares_idosos').select('user_id,idoso_id')),
     q(sb.from('consentimentos').select('user_id,idoso_id').eq('versao_termo', CONFIG.TERMO_VERSAO))
@@ -650,29 +787,64 @@ VIEWS.painel = async () => {
   const semHoje = ativos().filter(i=>!feitos.has(i.id));
   const ok = new Set(aceites.map(a=>a.user_id+'|'+a.idoso_id));
   const semTermo = vincs.filter(v=>!ok.has(v.user_id+'|'+v.idoso_id));
-  const abertas = msgs.filter(m=>!m.respondida);
   return `<div class="stats">
     <div class="stat"><b>${b7.length}</b>boletins nos últimos 7 dias</div>
     <div class="stat"><b>${semHoje.length}</b>residentes sem boletim hoje</div>
-    <div class="stat"><b>${abertas.length}</b>mensagens sem resposta</div>
     <div class="stat"><b>${semTermo.length}</b>vínculos sem termo aceito</div></div>
     ${semHoje.length?`<div class="card"><h3>Sem boletim hoje</h3><p>${semHoje.map(i=>esc(i.nome)).join(', ')}</p></div>`:''}
     ${semTermo.length?`<div class="card"><h3>Sem termo aceito (versão atual)</h3><p>${semTermo.map(v=>esc(nome(v.user_id))+' → '+esc(nomeIdoso(v.idoso_id))).join('<br>')}</p></div>`:''}
+    <div id="gestao">${await gestaoHtml()}</div>
     <h2>Últimos boletins: quem leu</h2>
-    ${ultimos.length ? ultimos.map(b=>{ const n = new Set(leit.filter(l=>l.item_id===b.id).map(l=>l.user_id)).size; return `<div class="card"><div class="row"><b>${esc(nomeIdoso(b.idoso_id))}</b><span>${fmtData(b.data)}</span><span class="badge">${n} familiar(es) leram</span></div></div>`; }).join('') : '<div class="card muted">Sem boletins.</div>'}
-    <h2>Mensagens das famílias</h2>
-    ${msgs.length ? msgs.map(m=>`<div class="card ${m.respondida?'':'nova'}"><div class="row"><b>${esc(m.assunto)}</b><small>${esc(nome(m.user_id))} · ${fmtDataHora(m.criado_em)}</small>${m.respondida?'<span class="badge pago">Respondida</span>':'<span class="badge" style="background:#e0102a;color:#fff">Nova</span>'}</div><p>${esc(m.texto)}</p>
-      ${m.resposta?`<div class="resposta"><b>Sua resposta</b><p>${esc(m.resposta)}</p><small>${m.respondido_em?fmtDataHora(m.respondido_em):''}</small></div>`:''}
+    ${ultimos.length ? ultimos.map(b=>{ const n = new Set(leit.filter(l=>l.item_id===b.id).map(l=>l.user_id)).size; return `<div class="card"><div class="row"><b>${esc(nomeIdoso(b.idoso_id))}</b><span>${fmtData(b.data)}</span><span class="badge">${n} familiar(es) leram</span></div></div>`; }).join('') : '<div class="card muted">Sem boletins.</div>'}`;
+};
+/* ---------- Atividades: quem fez o quê (administrador) ---------- */
+VIEWS.atividades = async () => {
+  const [perfis, ats] = await Promise.all([
+    q(sb.from('perfis').select('id,nome,papel')),
+    (() => { let qy = sb.from('atividades').select('*').order('quando',{ascending:false}).limit(200); if(S.atvUser) qy = qy.eq('user_id', S.atvUser); return q(qy); })()
+  ]);
+  const staff = perfis.filter(p=>p.papel!=='familia');
+  const papelDe = id => ROT.papel[(perfis.find(p=>p.id===id)||{}).papel] || '';
+  return `<h2>Atividades</h2>
+    <p class="muted"><small>Tudo o que a equipe e os administradores criam, alteram ou respondem fica registrado aqui, com o autor.</small></p>
+    <label>Quem<select data-change="atvuser"><option value="">Todos</option>${staff.map(p=>`<option value="${esc(p.id)}"${S.atvUser===p.id?' selected':''}>${esc(p.nome)} (${esc(ROT.papel[p.papel]||p.papel)})</option>`).join('')}</select></label>
+    ${ats.length ? ats.map(a=>`<div class="card"><div class="row"><b>${esc(a.nome_usuario||'Sistema')}</b>${a.user_id?`<span class="badge">${esc(papelDe(a.user_id))}</span>`:''}<small>${fmtDataHora(a.quando)}</small></div>
+      <p>${esc(a.acao)} — ${esc(a.resumo||a.tabela)}</p></div>`).join('') : '<div class="card muted">Nenhuma atividade registrada.</div>'}
+    ${ats.length>=200?'<p class="muted"><small>Mostrando as 200 mais recentes.</small></p>':''}`;
+};
+CHANGES.atvuser = async el => { S.atvUser = el.value; await abrirAba(); };
+
+/* ---------- Mensagens das famílias (administrador e equipe) ---------- */
+VIEWS.mensagens = async () => {
+  const fil = S.msgFiltro || 'abertas';
+  const [msgs, perfis, vincs] = await Promise.all([
+    q(sb.from('mensagens').select('*').order('criado_em',{ascending:false}).limit(200)),
+    q(sb.from('perfis').select('id,nome,telefone')),
+    q(sb.from('familiares_idosos').select('user_id,idoso_id,parentesco'))
+  ]);
+  const per = id => perfis.find(p=>p.id===id) || {};
+  const quem = id => { const v = vincs.filter(x=>x.user_id===id);
+    return v.length ? v.map(x=>`${esc(x.parentesco||'familiar')} de ${esc(nomeIdoso(x.idoso_id))}`).join(', ') : 'sem vínculo'; };
+  const abertas = msgs.filter(m=>!m.respondida).length;
+  const lista = msgs.filter(m => fil==='todas' || (fil==='abertas' ? !m.respondida : m.respondida));
+  const chip = (v,t) => `<button type="button" class="chip${fil===v?' on':''}" data-act="mfiltro" data-v="${v}">${t}</button>`;
+  return `<h2>Mensagens das famílias</h2>
+    <div class="chips">${chip('abertas',`Sem resposta (${abertas})`)}${chip('respondidas','Respondidas')}${chip('todas','Todas')}</div>
+    ${lista.length ? lista.map(m=>`<div class="card ${m.respondida?'':'nova'}"><div class="row"><b>${esc(m.assunto)}</b>${m.respondida?'<span class="badge pago">Respondida</span>':'<span class="badge" style="background:#e0102a;color:#fff">Nova</span>'}</div>
+      <small>${esc(per(m.user_id).nome||'—')} · ${quem(m.user_id)}${per(m.user_id).telefone?' · '+esc(per(m.user_id).telefone):''} · ${fmtDataHora(m.criado_em)}</small>
+      <p>${esc(m.texto)}</p>
+      ${m.resposta?`<div class="resposta"><b>Resposta enviada</b><p>${esc(m.resposta)}</p><small>${m.respondido_por?'por '+esc(per(m.respondido_por).nome||'—'):''}${m.respondido_em?' · '+fmtDataHora(m.respondido_em):''}</small></div>`:(m.respondida&&m.respondido_por?`<small class="muted">Marcada como respondida por ${esc(per(m.respondido_por).nome||'—')}${m.respondido_em?' · '+fmtDataHora(m.respondido_em):''}</small>`:'')}
       <form data-form="responder"><input type="hidden" name="id" value="${esc(m.id)}">
         <label>${m.resposta?'Editar resposta':'Responder'}<textarea name="resposta" maxlength="2000" required>${esc(m.resposta||'')}</textarea></label>
         <button class="btn sm navy" type="submit">${m.resposta?'Salvar resposta':'Enviar resposta'}</button>
         ${m.respondida?'':`<button class="btn sm" type="button" data-act="respondida" data-id="${esc(m.id)}">Só marcar como respondida</button>`}
-      </form></div>`).join('') : '<div class="card muted">Nenhuma mensagem.</div>'}`;
+      </form></div>`).join('') : `<div class="card muted">${fil==='abertas'?'Nenhuma mensagem sem resposta.':'Nenhuma mensagem.'}</div>`}`;
 };
+ACTS.mfiltro = async el => { S.msgFiltro = el.dataset.v; await abrirAba(); };
 FORMS.responder = async (f, fd) => {
   const texto = String(fd.get('resposta')).trim();
   if(!texto) return;
-  await q(sb.from('mensagens').update({ resposta:texto, respondida:true, respondido_em:new Date().toISOString() }).eq('id', fd.get('id')));
+  await q(sb.from('mensagens').update({ resposta:texto, respondida:true }).eq('id', fd.get('id')));
   toast('Resposta enviada.'); await abrirAba(); atualizarAlerta();
 };
 ACTS.respondida = async el => { await q(sb.from('mensagens').update({respondida:true}).eq('id',el.dataset.id)); await abrirAba(); atualizarAlerta(); };
