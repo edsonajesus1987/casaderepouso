@@ -1,0 +1,746 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1B2262">
+<meta name="robots" content="noindex, nofollow">
+<title>Casa de Repouso</title>
+<link rel="stylesheet" href="https://cdngovbr-ds.estaleiro.serpro.gov.br/design-system/fonts/rawline/css/rawline.css">
+<style>
+:root{
+  --navy:#1B2262; --teal:#00B4AA; --pink:#D70064; --purple:#5C2E87; --green:#78D64A; --blue:#5791CF;
+  --bg:#F3F5FB; --card:#fff; --text:#1d2145; --muted:#667; --line:#dfe3f0;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Rawline',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:17px;line-height:1.5}
+h1,h2,h3{margin:0 0 .4em;line-height:1.25}
+h2{font-size:1.25rem;color:var(--navy)} h3{font-size:1.05rem}
+p{margin:.3em 0 .6em}
+small,.muted{color:var(--muted)}
+.topbar{background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px}
+.topbar strong{display:block;font-size:1.1rem}
+.topbar small{color:#c9d0ff}
+.tabs{background:#fff;border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:0 8px;position:sticky;top:0;z-index:5}
+.tabs button{border:0;background:none;padding:14px 14px;font:inherit;font-weight:600;color:var(--muted);white-space:nowrap;border-bottom:4px solid transparent;cursor:pointer}
+.tabs button.on{color:var(--navy);border-bottom-color:var(--teal)}
+.dot{display:inline-block;min-width:22px;height:22px;line-height:22px;padding:0 7px;margin-left:8px;border-radius:999px;background:#e0102a;color:#fff;font-size:.8rem;font-weight:700;text-align:center;vertical-align:middle;animation:pulsa 1.6s ease-in-out infinite}
+@keyframes pulsa{0%,100%{box-shadow:0 0 0 0 #e0102a66}50%{box-shadow:0 0 0 6px #e0102a00}}
+.card.nova{border-left:6px solid #e0102a}
+.resposta{background:#e9f7f6;border:1px solid #bfe8e5;border-radius:10px;padding:10px 12px;margin-top:10px}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
+.centro{max-width:420px;margin:8vh auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 14px}
+.card.urgente{border-left:6px solid var(--pink)}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:520px){.grid2{grid-template-columns:1fr}}
+label{display:block;font-weight:600;margin:10px 0 4px}
+label.inline{display:flex;gap:10px;align-items:center;font-weight:500}
+input,select,textarea{width:100%;font:inherit;padding:11px 12px;border:1px solid #c5cbe0;border-radius:10px;background:#fff;color:var(--text)}
+input[type=checkbox],input[type=radio]{width:22px;height:22px;flex:none;accent-color:var(--teal)}
+textarea{min-height:84px;resize:vertical}
+.btn{display:inline-block;border:0;border-radius:10px;padding:12px 18px;font:inherit;font-weight:700;background:var(--teal);color:#032;cursor:pointer;text-align:center;text-decoration:none}
+.btn:disabled{opacity:.55;cursor:default}
+.btn.navy{background:var(--navy);color:#fff}
+.btn.pink{background:var(--pink);color:#fff}
+.btn.ghost{background:transparent;color:var(--navy);border:1px solid #b9c0dc}
+.btn.light{color:#fff;border-color:#8f99e0}
+.btn.sm{padding:7px 12px;font-size:.9rem}
+.btn.full{width:100%;margin-top:14px}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.8rem;font-weight:700;background:#e3e8f8;color:var(--navy)}
+.badge.urg{background:var(--pink);color:#fff}
+.badge.pago{background:var(--green);color:#143}
+.badge.pendente{background:#dbe8fa;color:var(--navy)}
+.badge.atrasado{background:var(--pink);color:#fff}
+.badge.resp{background:var(--purple);color:#fff}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:8px 0}
+.kv b{color:var(--navy)}
+.foto{width:100%;max-height:360px;object-fit:cover;border-radius:12px;margin-top:10px;background:#eee}
+.evento{color:var(--purple);font-weight:600}
+.info{background:#e9f7f6;border:1px solid #bfe8e5;border-radius:10px;padding:10px 12px;margin:10px 0}
+.erro{background:#fde7f1;border:1px solid #f6b8d4;border-radius:10px;padding:10px 12px;margin:10px 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
+.stat b{display:block;font-size:1.7rem;color:var(--navy)}
+.lista-perfil{border-top:1px solid var(--line);padding:12px 0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 18px;border-radius:12px;z-index:50;max-width:92vw;box-shadow:0 6px 24px #0004}
+.toast.erro{background:var(--pink)}
+.modal{position:fixed;inset:0;background:#0007;display:flex;align-items:center;justify-content:center;padding:16px;z-index:40}
+.modal-box{background:#fff;border-radius:14px;padding:18px;max-width:480px;width:100%;max-height:85vh;overflow:auto}
+.termo{max-height:42vh;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fafbff}
+@media print{.topbar,.tabs,.no-print,.toast{display:none!important}body{background:#fff}.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast-area"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+'use strict';
+
+/* ======================= CONFIGURAÇÃO ======================= */
+const CONFIG = {
+  SUPABASE_URL: 'https://jimewsboeiffblaugdqy.supabase.co',
+  SUPABASE_KEY: 'sb_publishable_hBnceiDrsf88rqcIsRchSg_hmK-dGd6', // chave pública (publishable)
+  NOME_CASA: 'Casa de Repouso',                                     // troque pelo nome da casa
+  TERMO_VERSAO: '2026-12-v1',                                       // mude ao alterar o texto: todos precisarão aceitar de novo
+  // ATENÇÃO: texto de exemplo. Substitua por um termo revisado por um advogado.
+  TERMO_TEXTO: [
+    'Autorizo a casa de repouso a compartilhar comigo, por este sistema, informações sobre o cuidado diário do(a) residente a quem estou vinculado(a): alimentação, sono, humor, atividades, avisos, calendário e fotos.',
+    'Comprometo-me a não divulgar fotos ou informações de outros residentes que eventualmente apareçam neste sistema.',
+    'Estou ciente de que meus dados de contato (nome, e-mail e telefone) serão usados apenas para o funcionamento deste sistema e para a comunicação com a casa, conforme a Lei Geral de Proteção de Dados (LGPD).',
+    'Posso pedir à administração a correção ou a exclusão dos meus dados a qualquer momento.'
+  ]
+};
+
+const sb = supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY);
+const app = document.getElementById('app');
+const S = { user:null, perfil:null, idosos:[], vinculos:[], idosoId:null, tab:null, tok:0,
+            selId:null, bolData:null, histId:null, finId:'', faltamTermo:[], msgLogin:'', cacheAvisos:[], novas:0 };
+let alertaTimer = null;
+
+/* ======================= UTILITÁRIOS ======================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl = u => /^https?:\/\//i.test(String(u||'').trim()) ? String(u).trim() : '';
+const MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const fmtData = d => { if(!d) return ''; const [y,m,dd] = String(d).slice(0,10).split('-'); return `${dd}/${m}/${y}`; };
+const fmtMes = d => { const [y,m] = String(d).slice(0,10).split('-'); return `${MESES[Number(m)-1]}/${y}`; };
+const fmtDataHora = t => t ? new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}) : '';
+const money = v => new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number(v||0));
+const hojeISO = () => { const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+const diasAtras = n => { const d=new Date(); d.setDate(d.getDate()-n); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+const uid = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+const nomeIdoso = id => (S.idosos.find(i=>i.id===id)||{}).nome || '—';
+const ativos = () => S.idosos.filter(i=>i.ativo);
+
+const ROT = {
+  humor:{otimo:'😄 Ótimo',bom:'🙂 Bom',regular:'😐 Regular',ruim:'😟 Ruim'},
+  alimentacao:{boa:'Boa',parcial:'Parcial',recusou:'Recusou'},
+  sono:{bom:'Bom',regular:'Regular',ruim:'Ruim'},
+  tipo:{comunicado:'Comunicado',consulta:'Consulta',evento:'Evento',queda:'Queda',febre:'Febre',outro:'Outro'},
+  papel:{admin:'Administrador',equipe:'Equipe',familia:'Família'},
+  status:{pendente:'Pendente',pago:'Pago',atrasado:'Atrasado'}
+};
+const opts = (map, cur, vazio) => (vazio?`<option value="">${esc(vazio)}</option>`:'') +
+  Object.entries(map).map(([k,v])=>`<option value="${esc(k)}" ${k===cur?'selected':''}>${esc(v)}</option>`).join('');
+
+function toast(msg, tipo){
+  const t = document.createElement('div');
+  t.className = 'toast' + (tipo==='erro'?' erro':''); t.textContent = msg;
+  document.body.appendChild(t); setTimeout(()=>t.remove(), 4200);
+}
+function traduz(e){
+  const m = String((e && e.message) || e || '');
+  if(/Invalid login credentials/i.test(m)) return 'E-mail ou senha incorretos.';
+  if(/Email not confirmed/i.test(m)) return 'E-mail ainda não confirmado. Fale com a administração.';
+  if(/row-level security|permission denied|not allowed|Apenas o administrador/i.test(m)) return 'Você não tem permissão para fazer isso.';
+  if(/duplicate key|already exists/i.test(m)) return 'Este registro já existe.';
+  if(/Password should be|weak/i.test(m)) return 'A senha é fraca. Use pelo menos 8 caracteres.';
+  if(/rate limit|too many/i.test(m)) return 'Muitas tentativas. Aguarde alguns minutos.';
+  if(/Failed to fetch|NetworkError|network/i.test(m)) return 'Sem conexão com a internet. Tente de novo.';
+  return 'Algo deu errado. Tente novamente.';
+}
+function erro(e){ console.error(e); toast(traduz(e),'erro'); }
+async function q(p){ const {data, error} = await p; if(error) throw error; return data; }
+
+async function urlsFotos(paths){
+  paths = [...new Set((paths||[]).filter(Boolean))];
+  if(!paths.length) return {};
+  const {data, error} = await sb.storage.from('fotos').createSignedUrls(paths, 3600);
+  if(error) throw error;
+  const m = {}; (data||[]).forEach(x => { if(x && x.signedUrl) m[x.path] = x.signedUrl; });
+  return m;
+}
+function carregarImg(file){
+  return new Promise((res, rej) => {
+    const u = URL.createObjectURL(file), i = new Image();
+    i.onload = () => { URL.revokeObjectURL(u); res(i); };
+    i.onerror = () => { URL.revokeObjectURL(u); rej(new Error('Imagem inválida')); };
+    i.src = u;
+  });
+}
+async function comprimir(file, max=1280, qualidade=0.72){
+  const img = await carregarImg(file);
+  const esc_ = Math.min(1, max / Math.max(img.width, img.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(img.width*esc_); c.height = Math.round(img.height*esc_);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('Falha ao comprimir')), 'image/jpeg', qualidade));
+}
+function modal(html){
+  fechar();
+  const m = document.createElement('div'); m.className='modal'; m.id='modal';
+  m.innerHTML = `<div class="modal-box">${html}<p><button class="btn ghost full" data-act="fechar">Fechar</button></p></div>`;
+  document.body.appendChild(m);
+}
+function fechar(){ const m = $('#modal'); if(m) m.remove(); }
+
+/* ======================= TELAS DE ENTRADA ======================= */
+function telaLogin(msg){
+  app.innerHTML = `
+  <div class="centro">
+    <h1 style="color:var(--navy)">${esc(CONFIG.NOME_CASA)}</h1>
+    <p class="muted">Acompanhe o dia a dia do seu familiar.</p>
+    ${msg ? `<div class="info">${esc(msg)}</div>` : ''}
+    <form class="card" data-form="login">
+      <label for="email">E-mail</label>
+      <input id="email" name="email" type="email" autocomplete="username" required>
+      <label for="senha">Senha</label>
+      <input id="senha" name="senha" type="password" autocomplete="current-password" required>
+      <button class="btn full navy" type="submit">Entrar</button>
+      <p style="text-align:center;margin-top:14px"><a href="#" data-act="esqueci">Esqueci minha senha</a></p>
+    </form>
+    <p class="muted" style="text-align:center"><small>Não tem acesso? Peça à administração da casa.</small></p>
+  </div>`;
+}
+function telaRecuperar(){
+  app.innerHTML = `
+  <div class="centro">
+    <h1 style="color:var(--navy)">Nova senha</h1>
+    <form class="card" data-form="recuperar">
+      <label for="n1">Nova senha (mínimo 8 caracteres)</label>
+      <input id="n1" name="n1" type="password" minlength="8" autocomplete="new-password" required>
+      <label for="n2">Repita a nova senha</label>
+      <input id="n2" name="n2" type="password" minlength="8" autocomplete="new-password" required>
+      <button class="btn full navy" type="submit">Salvar senha</button>
+    </form>
+  </div>`;
+}
+function telaTermo(faltam){
+  S.faltamTermo = faltam.map(i=>i.id);
+  app.innerHTML = `
+  <div class="centro" style="max-width:560px">
+    <h1 style="color:var(--navy)">Termo de uso e privacidade</h1>
+    <p class="muted">Para ver as informações de: <b>${esc(faltam.map(i=>i.nome).join(', '))}</b></p>
+    <form class="card" data-form="termo">
+      <div class="termo">${CONFIG.TERMO_TEXTO.map(p=>`<p>${esc(p)}</p>`).join('')}</div>
+      <label class="inline" style="margin-top:14px"><input type="checkbox" name="aceito"> Li e aceito o termo acima.</label>
+      <button class="btn full navy" type="submit">Continuar</button>
+      <button class="btn full ghost" type="button" data-act="sair">Sair</button>
+    </form>
+  </div>`;
+}
+
+/* ======================= CARREGAMENTO ======================= */
+async function carregarIdosos(){ S.idosos = await q(sb.from('idosos').select('*').order('nome')); }
+
+async function loadAll(){
+  app.innerHTML = '<div class="centro"><p class="muted">Carregando…</p></div>';
+  const { data:{ session } } = await sb.auth.getSession();
+  if(!session) return telaLogin();
+  S.user = session.user;
+  const { data: perfil, error } = await sb.from('perfis').select('*').eq('id', S.user.id).maybeSingle();
+  if(error){ erro(error); return telaLogin('Não foi possível carregar seu perfil.'); }
+  if(!perfil || !perfil.ativo){
+    S.msgLogin = 'Sua conta está desativada ou ainda não foi liberada. Fale com a administração.';
+    pararAlerta(); await sb.auth.signOut(); return telaLogin(S.msgLogin);
+  }
+  S.perfil = perfil;
+  await carregarIdosos();
+  if(perfil.papel === 'familia'){
+    S.vinculos = await q(sb.from('familiares_idosos').select('*'));
+    if(!S.idosos.some(i=>i.id===S.idosoId)) S.idosoId = S.idosos[0] ? S.idosos[0].id : null;
+    const aceitos = await q(sb.from('consentimentos').select('idoso_id').eq('versao_termo', CONFIG.TERMO_VERSAO));
+    const ok = new Set(aceitos.map(a=>a.idoso_id));
+    const faltam = S.idosos.filter(i=>!ok.has(i.id));
+    if(faltam.length) return telaTermo(faltam);
+  } else {
+    const a = ativos(); S.selId = a[0] ? a[0].id : null; S.histId = S.selId;
+  }
+  S.tab = null; shell();
+}
+
+/* ======================= CASCA (topo + abas) ======================= */
+const ehResponsavel = () => S.vinculos.some(v => v.idoso_id===S.idosoId && v.responsavel_legal);
+function tabsDoPerfil(){
+  const p = S.perfil.papel;
+  if(p === 'familia'){
+    const t = [['inicio','Início'],['boletins','Boletins'],['avisos','Avisos']];
+    if(ehResponsavel()) t.push(['financeiro','Financeiro']);
+    t.push(['contato','Contato']); return t;
+  }
+  const t = [['boletim','Boletim do dia'],['historico','Histórico'],['avisos','Avisos']];
+  if(p === 'admin') t.push(['idosos','Residentes'],['familias','Famílias'],['financeiro','Financeiro'],['painel','Painel']);
+  return t;
+}
+function shell(){
+  const tabs = tabsDoPerfil();
+  if(!tabs.some(t=>t[0]===S.tab)) S.tab = tabs[0][0];
+  app.innerHTML = `
+  <header class="topbar">
+    <div><strong>${esc(CONFIG.NOME_CASA)}</strong><small>${esc(S.perfil.nome)} · ${esc(ROT.papel[S.perfil.papel])}</small></div>
+    <button class="btn ghost light sm" data-act="sair">Sair</button>
+  </header>
+  <nav class="tabs">${tabs.map(([k,n])=>`<button data-act="aba" data-tab="${k}" class="${k===S.tab?'on':''}">${esc(n)}${k==='painel'?badgeHtml():''}</button>`).join('')}</nav>
+  <main id="main" class="wrap"></main>`;
+  abrirAba();
+  iniciarAlerta();
+}
+
+/* ---------- alerta de mensagens novas (só administrador) ---------- */
+const badgeHtml = () => S.novas > 0 ? `<span class="dot" title="Mensagens sem resposta">${S.novas>99?'99+':S.novas}</span>` : '';
+function desenharAlerta(){
+  const b = document.querySelector('.tabs [data-tab="painel"]');
+  if(b) b.innerHTML = 'Painel' + badgeHtml();
+  document.title = (S.novas>0 ? `(${S.novas}) ` : '') + CONFIG.NOME_CASA;
+}
+async function atualizarAlerta(){
+  if(!S.perfil || S.perfil.papel!=='admin') return;
+  const { count, error } = await sb.from('mensagens').select('id',{count:'exact',head:true}).eq('respondida',false);
+  if(error) return;
+  S.novas = count || 0; desenharAlerta();
+}
+function iniciarAlerta(){
+  pararAlerta();
+  if(!S.perfil || S.perfil.papel!=='admin') return;
+  atualizarAlerta();
+  alertaTimer = setInterval(atualizarAlerta, 60000);
+}
+function pararAlerta(){ clearInterval(alertaTimer); alertaTimer = null; S.novas = 0; document.title = CONFIG.NOME_CASA; }
+document.addEventListener('visibilitychange', () => { if(!document.hidden) atualizarAlerta(); });
+async function abrirAba(){
+  const tok = ++S.tok, main = $('#main'); if(!main) return;
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab===S.tab));
+  main.innerHTML = '<p class="muted">Carregando…</p>';
+  try{
+    let html;
+    if(S.perfil.papel==='familia' && !S.idosoId && S.tab!=='contato') html = semVinculo();
+    else html = await VIEWS[S.tab]();
+    if(tok !== S.tok) return;
+    $('#main').innerHTML = html;
+    if(POS[S.tab]) POS[S.tab]();
+  }catch(e){
+    if(tok !== S.tok) return;
+    erro(e);
+    $('#main').innerHTML = '<div class="card">Não foi possível carregar esta tela. <button class="btn sm" data-act="recarregar">Tentar de novo</button></div>';
+  }
+}
+const semVinculo = () => '<div class="card"><h2>Aguardando liberação</h2><p>Sua conta ainda não está vinculada a nenhum residente. Fale com a administração da casa.</p></div>';
+function seletorIdoso(){
+  if(S.perfil.papel!=='familia') return '';
+  if(S.idosos.length < 2) return `<h2>${esc(nomeIdoso(S.idosoId))}</h2>`;
+  return `<label>Residente<select data-change="idoso">${S.idosos.map(i=>`<option value="${i.id}" ${i.id===S.idosoId?'selected':''}>${esc(i.nome)}</option>`).join('')}</select></label>`;
+}
+const seletorStaff = (nameChange, cur, vazio) =>
+  `<select name="idoso" data-change="${nameChange}">${vazio?`<option value="">${esc(vazio)}</option>`:''}${ativos().map(i=>`<option value="${i.id}" ${i.id===cur?'selected':''}>${esc(i.nome)}</option>`).join('')}</select>`;
+
+/* ======================= COMPONENTES ======================= */
+function boletimCard(b, fotos){
+  const med = b.medicacao_administrada===true ? 'Sim' : b.medicacao_administrada===false ? 'Não' : '—';
+  const url = fotos && b.foto_path ? safeUrl(fotos[b.foto_path]) : '';
+  return `<article class="card">
+    <div class="row"><h3 style="margin:0">${fmtData(b.data)}</h3></div>
+    <div class="kv">
+      <b>Humor</b><span>${esc(ROT.humor[b.humor]||'—')}</span>
+      <b>Alimentação</b><span>${esc(ROT.alimentacao[b.alimentacao]||'—')}</span>
+      <b>Sono</b><span>${esc(ROT.sono[b.sono]||'—')}</span>
+      <b>Medicação do dia</b><span>${med}</span>
+    </div>
+    ${b.atividades?`<p><b>Atividades:</b> ${esc(b.atividades)}</p>`:''}
+    ${b.observacoes?`<p><b>Observações:</b> ${esc(b.observacoes)}</p>`:''}
+    ${url?`<a href="${esc(url)}" target="_blank" rel="noopener"><img class="foto" src="${esc(url)}" alt="Foto do dia" loading="lazy"></a>`:''}
+  </article>`;
+}
+function avisoCard(a, extra){
+  return `<article class="card ${a.urgente?'urgente':''}">
+    <div class="row"><span class="badge">${esc(ROT.tipo[a.tipo]||a.tipo)}</span>${a.urgente?'<span class="badge urg">Urgente</span>':''}${a.idoso_id?`<span class="badge">${esc(nomeIdoso(a.idoso_id))}</span>`:'<span class="badge">Geral</span>'}<small>${fmtDataHora(a.criado_em)}</small></div>
+    <h3 style="margin-top:8px">${esc(a.titulo)}</h3>
+    ${a.descricao?`<p>${esc(a.descricao)}</p>`:''}
+    ${a.data_evento?`<p class="evento">📅 ${fmtDataHora(a.data_evento)}</p>`:''}
+    ${extra||''}
+  </article>`;
+}
+function marcarLidos(bols, avs){
+  if(S.perfil.papel!=='familia') return;
+  const rows = [...bols.map(b=>({user_id:S.user.id,tipo:'boletim',item_id:b.id})), ...avs.map(a=>({user_id:S.user.id,tipo:'aviso',item_id:a.id}))];
+  if(rows.length) sb.from('leituras').upsert(rows,{onConflict:'user_id,tipo,item_id',ignoreDuplicates:true}).then(()=>{},()=>{});
+}
+
+/* ======================= TELAS (VIEWS) ======================= */
+const VIEWS = {}, POS = {}, FORMS = {}, ACTS = {}, CHANGES = {};
+
+/* ---------- Família: início ---------- */
+VIEWS.inicio = async () => {
+  const id = S.idosoId;
+  const [bols, avs] = await Promise.all([
+    q(sb.from('boletins').select('*').eq('idoso_id',id).order('data',{ascending:false}).limit(1)),
+    q(sb.from('avisos').select('*').or(`idoso_id.eq.${id},idoso_id.is.null`).order('criado_em',{ascending:false}).limit(8))
+  ]);
+  const fotos = bols[0] ? await urlsFotos([bols[0].foto_path]) : {};
+  marcarLidos(bols, avs);
+  const urg = avs.filter(a=>a.urgente && (Date.now()-new Date(a.criado_em))<7*864e5);
+  const outros = avs.filter(a=>!urg.includes(a)).slice(0,4);
+  return `${seletorIdoso()}
+    ${urg.map(a=>avisoCard(a)).join('')}
+    <h2>Último boletim</h2>
+    ${bols[0] ? boletimCard(bols[0], fotos) : '<div class="card muted">Ainda não há boletins publicados.</div>'}
+    ${outros.length?`<h2>Avisos recentes</h2>${outros.map(a=>avisoCard(a)).join('')}`:''}`;
+};
+
+/* ---------- Família: boletins ---------- */
+VIEWS.boletins = async () => {
+  const bols = await q(sb.from('boletins').select('*').eq('idoso_id',S.idosoId).order('data',{ascending:false}).limit(30));
+  const fotos = await urlsFotos(bols.map(b=>b.foto_path));
+  marcarLidos(bols, []);
+  return `${seletorIdoso()}<h2>Boletins</h2>` + (bols.length ? bols.map(b=>boletimCard(b,fotos)).join('') : '<div class="card muted">Nenhum boletim ainda.</div>');
+};
+
+/* ---------- Avisos / calendário (família e equipe) ---------- */
+VIEWS.avisos = async () => {
+  const staff = S.perfil.papel !== 'familia';
+  let qr = sb.from('avisos').select('*').order('criado_em',{ascending:false}).limit(50);
+  if(!staff) qr = qr.or(`idoso_id.eq.${S.idosoId},idoso_id.is.null`);
+  const avs = await q(qr);
+  S.cacheAvisos = avs;
+  marcarLidos([], avs);
+  const agora = Date.now();
+  const prox = avs.filter(a=>a.data_evento && new Date(a.data_evento)>=agora).sort((a,b)=>new Date(a.data_evento)-new Date(b.data_evento));
+  const admin = S.perfil.papel==='admin';
+  const extra = a => admin ? `<div class="row no-print">${a.urgente&&a.idoso_id?`<button class="btn sm" data-act="whatsapp" data-id="${a.id}">Avisar famílias (WhatsApp)</button>`:''}<button class="btn sm ghost" data-act="delAviso" data-id="${a.id}">Excluir</button></div>` : '';
+  const form = staff ? `
+    <form class="card" data-form="aviso">
+      <h2>Novo aviso</h2>
+      <label>Para<select name="idoso"><option value="">Comunicado geral (todos)</option>${ativos().map(i=>`<option value="${i.id}">${esc(i.nome)}</option>`).join('')}</select></label>
+      <div class="grid2">
+        <label>Tipo<select name="tipo">${opts(ROT.tipo,'comunicado')}</select></label>
+        <label>Data e hora do evento (opcional)<input type="datetime-local" name="data_evento"></label>
+      </div>
+      <label>Título<input name="titulo" maxlength="200" required></label>
+      <label>Descrição<textarea name="descricao" maxlength="2000"></textarea></label>
+      <label class="inline"><input type="checkbox" name="urgente"> Marcar como urgente</label>
+      <button class="btn full navy" type="submit">Publicar aviso</button>
+    </form>` : seletorIdoso();
+  return `${form}
+    ${prox.length?`<h2>📅 Próximos eventos</h2>${prox.slice(0,5).map(a=>`<div class="card"><span class="evento">${fmtDataHora(a.data_evento)}</span> — ${esc(a.titulo)}${a.idoso_id?` <small>(${esc(nomeIdoso(a.idoso_id))})</small>`:''}</div>`).join('')}`:''}
+    <h2>Avisos</h2>
+    ${avs.length ? avs.map(a=>avisoCard(a, extra(a))).join('') : '<div class="card muted">Nenhum aviso.</div>'}`;
+};
+FORMS.aviso = async (f, fd) => {
+  const de = fd.get('data_evento');
+  await q(sb.from('avisos').insert({
+    idoso_id: fd.get('idoso') || null, tipo: fd.get('tipo'), titulo: String(fd.get('titulo')).trim(),
+    descricao: String(fd.get('descricao')||'').trim() || null, urgente: fd.get('urgente')==='on',
+    data_evento: de ? new Date(de).toISOString() : null, criado_por: S.user.id
+  }));
+  toast('Aviso publicado.'); abrirAba();
+};
+ACTS.delAviso = async el => {
+  if(!confirm('Excluir este aviso?')) return;
+  await q(sb.from('avisos').delete().eq('id', el.dataset.id)); toast('Aviso excluído.'); abrirAba();
+};
+ACTS.whatsapp = async el => {
+  const a = S.cacheAvisos.find(x=>x.id===el.dataset.id); if(!a || !a.idoso_id) return;
+  const vs = await q(sb.from('familiares_idosos').select('user_id,parentesco').eq('idoso_id', a.idoso_id));
+  const ids = vs.map(v=>v.user_id);
+  const ps = ids.length ? await q(sb.from('perfis').select('id,nome,telefone').in('id', ids)) : [];
+  const msg = `Aviso da ${CONFIG.NOME_CASA} sobre ${nomeIdoso(a.idoso_id)}: ${a.titulo}.${a.descricao?' '+a.descricao:''}`;
+  const lis = ps.map(p => {
+    let tel = String(p.telefone||'').replace(/\D/g,'');
+    if(tel.length===10 || tel.length===11) tel = '55'+tel;
+    return tel.length>=12
+      ? `<p><a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/${tel}?text=${encodeURIComponent(msg)}">${esc(p.nome)}</a></p>`
+      : `<p class="muted">${esc(p.nome)} — sem telefone cadastrado</p>`;
+  }).join('') || '<p class="muted">Nenhum familiar vinculado a este residente.</p>';
+  modal(`<h2>Avisar pelo WhatsApp</h2><p class="muted">Toque no nome para abrir a conversa com a mensagem pronta.</p>${lis}`);
+};
+
+/* ---------- Família: financeiro ---------- */
+function vFinFamilia(){ return (async () => {
+  const lista = await q(sb.from('financeiro').select('*').eq('idoso_id',S.idosoId).order('competencia',{ascending:false}).limit(48));
+  const hoje = hojeISO();
+  const status = f => (f.status==='pendente' && f.vencimento < hoje) ? 'atrasado' : f.status;
+  const porAno = {};
+  lista.filter(f=>f.status==='pago').forEach(f => { const y = f.competencia.slice(0,4); porAno[y] = (porAno[y]||0) + Number(f.valor); });
+  return `${seletorIdoso()}<h2>Mensalidades</h2>` +
+    (lista.length ? lista.map(f=>{ const st = status(f), url = safeUrl(f.link_pagamento); return `
+      <div class="card"><div class="row"><h3 style="margin:0">${fmtMes(f.competencia)}</h3><span class="badge ${st}">${esc(ROT.status[st]||st)}</span></div>
+      <div class="kv"><b>Valor</b><span>${money(f.valor)}</span><b>Vencimento</b><span>${fmtData(f.vencimento)}</span></div>
+      ${url && f.status!=='pago' ? `<a class="btn sm" href="${esc(url)}" target="_blank" rel="noopener">Abrir boleto / Pix (2ª via)</a>`:''}</div>`; }).join('') : '<div class="card muted">Nenhuma mensalidade lançada.</div>') +
+    (Object.keys(porAno).length ? `<h2>Resumo anual de pagamentos</h2><div class="card">${Object.entries(porAno).sort((a,b)=>b[0]-a[0]).map(([y,v])=>`<div class="row"><b>${y}</b><span>${money(v)} pagos</span></div>`).join('')}
+      <p class="muted"><small>Resumo informativo. Para fins de imposto de renda, consulte um contador.</small></p>
+      <button class="btn sm ghost no-print" data-act="imprimir">Imprimir</button></div>` : '');
+})(); }
+ACTS.imprimir = () => window.print();
+
+/* ---------- Família: contato ---------- */
+VIEWS.contato = async () => {
+  const ms = await q(sb.from('mensagens').select('*').order('criado_em',{ascending:false}).limit(20));
+  return `<form class="card" data-form="contato"><h2>Fale com a casa</h2>
+    <label>Assunto<input name="assunto" maxlength="200" required></label>
+    <label>Mensagem<textarea name="texto" maxlength="2000" required></textarea></label>
+    <button class="btn full navy" type="submit">Enviar</button>
+    <p class="muted"><small>Em caso de urgência, ligue para a casa.</small></p></form>
+    ${ms.length?`<h2>Suas mensagens</h2>${ms.map(m=>`<div class="card"><div class="row"><b>${esc(m.assunto)}</b>${m.respondida?'<span class="badge pago">Respondida</span>':'<span class="badge">Aguardando resposta</span>'}</div><p>${esc(m.texto)}</p><small>${fmtDataHora(m.criado_em)}</small>${m.resposta?`<div class="resposta"><b>Resposta da casa</b><p>${esc(m.resposta)}</p><small>${m.respondido_em?fmtDataHora(m.respondido_em):''}</small></div>`:''}</div>`).join('')}`:''}`;
+};
+FORMS.contato = async (f, fd) => {
+  await q(sb.from('mensagens').insert({ user_id:S.user.id, assunto:String(fd.get('assunto')).trim(), texto:String(fd.get('texto')).trim() }));
+  toast('Mensagem enviada.'); abrirAba();
+};
+
+/* ---------- Equipe: boletim do dia ---------- */
+VIEWS.boletim = async () => {
+  const at = ativos();
+  if(!at.length) return `<div class="card">Nenhum residente ativo cadastrado. ${S.perfil.papel==='admin'?'Cadastre em <b>Residentes</b>.':'Peça ao administrador para cadastrar.'}</div>`;
+  if(!at.some(i=>i.id===S.selId)) S.selId = at[0].id;
+  const data = S.bolData || hojeISO();
+  const b = (await q(sb.from('boletins').select('*').eq('idoso_id',S.selId).eq('data',data).limit(1)))[0];
+  const med = b ? (b.medicacao_administrada===true?'sim':b.medicacao_administrada===false?'nao':'') : '';
+  return `<form class="card" data-form="boletim"><h2>Boletim do dia</h2>
+    <div class="grid2"><label>Residente${seletorStaff('bol-sel', S.selId)}</label>
+    <label>Data<input type="date" name="data" value="${esc(data)}" max="${hojeISO()}" data-change="bol-sel" required></label></div>
+    ${b?'<div class="info">Já existe boletim para este dia. Ao salvar, ele será atualizado.</div>':''}
+    <div class="grid2">
+      <label>Humor<select name="humor">${opts(ROT.humor,b&&b.humor,'— selecione —')}</select></label>
+      <label>Alimentação<select name="alimentacao">${opts(ROT.alimentacao,b&&b.alimentacao,'— selecione —')}</select></label>
+      <label>Sono<select name="sono">${opts(ROT.sono,b&&b.sono,'— selecione —')}</select></label>
+      <div><label>Medicação do dia administrada?</label>
+        <label class="inline"><input type="radio" name="med" value="sim" ${med==='sim'?'checked':''}> Sim</label>
+        <label class="inline"><input type="radio" name="med" value="nao" ${med==='nao'?'checked':''}> Não</label>
+        <label class="inline"><input type="radio" name="med" value="" ${med===''?'checked':''}> Não informado</label></div>
+    </div>
+    <label>Atividades do dia<textarea name="atividades" maxlength="2000">${esc(b&&b.atividades)}</textarea></label>
+    <label>Observações<textarea name="observacoes" maxlength="2000">${esc(b&&b.observacoes)}</textarea></label>
+    <div class="info"><small>Não registre nomes de remédios, doses ou diagnósticos aqui.</small></div>
+    <label>Foto do dia (opcional)<input type="file" name="foto" accept="image/*"></label>
+    ${b&&b.foto_path?'<p class="muted"><small>Já existe uma foto neste boletim. Enviar outra substitui a exibida.</small></p>':''}
+    <button class="btn full navy" type="submit">Salvar boletim</button></form>`;
+};
+CHANGES['bol-sel'] = el => { const f = el.closest('form'); S.selId = f.elements.idoso.value; S.bolData = f.elements.data.value || hojeISO(); abrirAba(); };
+FORMS.boletim = async (f, fd) => {
+  const idoso = fd.get('idoso'), data = fd.get('data');
+  const row = {
+    idoso_id: idoso, data, humor: fd.get('humor')||null, alimentacao: fd.get('alimentacao')||null, sono: fd.get('sono')||null,
+    medicacao_administrada: ({sim:true,nao:false})[fd.get('med')] ?? null,
+    atividades: String(fd.get('atividades')||'').trim()||null, observacoes: String(fd.get('observacoes')||'').trim()||null,
+    registrado_por: S.user.id
+  };
+  const file = f.querySelector('input[type=file]').files[0];
+  if(file){
+    const blob = await comprimir(file), path = `${idoso}/${uid()}.jpg`;
+    const { error } = await sb.storage.from('fotos').upload(path, blob, { contentType:'image/jpeg' });
+    if(error) throw error;
+    row.foto_path = path;
+  }
+  await q(sb.from('boletins').upsert(row, { onConflict:'idoso_id,data' }));
+  toast('Boletim salvo.'); S.bolData = data; abrirAba();
+};
+
+/* ---------- Equipe: histórico ---------- */
+VIEWS.historico = async () => {
+  const at = ativos();
+  if(!at.length) return '<div class="card muted">Nenhum residente ativo.</div>';
+  if(!at.some(i=>i.id===S.histId)) S.histId = at[0].id;
+  const bols = await q(sb.from('boletins').select('*').eq('idoso_id',S.histId).order('data',{ascending:false}).limit(30));
+  const fotos = await urlsFotos(bols.map(b=>b.foto_path));
+  return `<label>Residente${seletorStaff('hist-sel', S.histId)}</label><h2>Histórico</h2>` +
+    (bols.length ? bols.map(b=>boletimCard(b,fotos)).join('') : '<div class="card muted">Nenhum boletim ainda.</div>');
+};
+CHANGES['hist-sel'] = el => { S.histId = el.value; abrirAba(); };
+
+/* ---------- Admin: residentes ---------- */
+VIEWS.idosos = async () => {
+  await carregarIdosos();
+  return `<form class="card" data-form="idoso" id="f-idoso"><h2>Residente</h2>
+    <input type="hidden" name="id">
+    <label>Nome<input name="nome" required></label>
+    <div class="grid2"><label>Quarto<input name="quarto"></label><label>Data de entrada<input type="date" name="data_entrada"></label></div>
+    <label class="inline"><input type="checkbox" name="ativo" checked> Ativo</label>
+    <button class="btn full navy" type="submit">Salvar residente</button></form>
+    <h2>Cadastrados</h2>
+    ${S.idosos.length ? S.idosos.map(i=>`<div class="card"><div class="row"><b>${esc(i.nome)}</b>${i.quarto?`<span class="badge">Quarto ${esc(i.quarto)}</span>`:''}${i.ativo?'':'<span class="badge atrasado">Inativo</span>'}<button class="btn sm ghost" data-act="editarIdoso" data-id="${i.id}">Editar</button></div></div>`).join('') : '<div class="card muted">Nenhum residente.</div>'}`;
+};
+FORMS.idoso = async (f, fd) => {
+  const row = { nome:String(fd.get('nome')).trim(), quarto:String(fd.get('quarto')||'').trim()||null, data_entrada:fd.get('data_entrada')||null, ativo:fd.get('ativo')==='on' };
+  const id = fd.get('id');
+  if(id) await q(sb.from('idosos').update(row).eq('id', id)); else await q(sb.from('idosos').insert(row));
+  toast('Residente salvo.'); abrirAba();
+};
+ACTS.editarIdoso = el => {
+  const i = S.idosos.find(x=>x.id===el.dataset.id), f = $('#f-idoso'); if(!i||!f) return;
+  f.elements.id.value = i.id; f.elements.nome.value = i.nome; f.elements.quarto.value = i.quarto||'';
+  f.elements.data_entrada.value = i.data_entrada||''; f.elements.ativo.checked = !!i.ativo;
+  f.scrollIntoView({behavior:'smooth'});
+};
+
+/* ---------- Admin: famílias e vínculos ---------- */
+VIEWS.familias = async () => {
+  await carregarIdosos();
+  const [perfis, vincs] = await Promise.all([ q(sb.from('perfis').select('*').order('nome')), q(sb.from('familiares_idosos').select('*')) ]);
+  const nome = id => (perfis.find(p=>p.id===id)||{}).nome || '—';
+  return `<div class="info">Para criar um novo acesso: no painel do Supabase vá em <b>Authentication → Users → Add user</b>. Depois a pessoa aparece aqui, e você ajusta o nome, o telefone e o vínculo.</div>
+  <form class="card" data-form="vinculo"><h2>Vincular familiar a residente</h2>
+    <label>Familiar<select name="user" required><option value="">— selecione —</option>${perfis.filter(p=>p.papel==='familia'&&p.ativo).map(p=>`<option value="${p.id}">${esc(p.nome)}</option>`).join('')}</select></label>
+    <label>Residente<select name="idoso" required><option value="">— selecione —</option>${S.idosos.map(i=>`<option value="${i.id}">${esc(i.nome)}</option>`).join('')}</select></label>
+    <label>Parentesco<input name="parentesco" placeholder="filha, neto, …"></label>
+    <label class="inline"><input type="checkbox" name="resp"> Responsável legal (vê o financeiro)</label>
+    <button class="btn full navy" type="submit">Vincular</button></form>
+  <h2>Vínculos</h2>
+  ${vincs.length ? vincs.map(v=>`<div class="card"><div class="row"><b>${esc(nome(v.user_id))}</b> → ${esc(nomeIdoso(v.idoso_id))} ${v.parentesco?`<small>(${esc(v.parentesco)})</small>`:''}${v.responsavel_legal?'<span class="badge resp">Responsável</span>':''}<button class="btn sm ghost" data-act="delVinculo" data-user="${v.user_id}" data-idoso="${v.idoso_id}">Remover</button></div></div>`).join('') : '<div class="card muted">Nenhum vínculo.</div>'}
+  <h2>Pessoas com acesso</h2>
+  <div class="card">${perfis.map(p=>{ const eu = p.id===S.user.id; return `<div class="lista-perfil" data-perfil="${p.id}">
+    <label>Nome<input name="nome" value="${esc(p.nome)}"></label>
+    <div class="grid2"><label>Telefone (com DDD)<input name="telefone" value="${esc(p.telefone||'')}" inputmode="tel"></label>
+    <label>Papel<select name="papel" ${eu?'disabled':''}>${opts(ROT.papel,p.papel)}</select></label></div>
+    <label class="inline"><input type="checkbox" name="ativo" ${p.ativo?'checked':''} ${eu?'disabled':''}> Ativo</label>
+    <button class="btn sm" data-act="salvarPerfil" data-id="${p.id}">Salvar</button></div>`; }).join('')}</div>`;
+};
+FORMS.vinculo = async (f, fd) => {
+  await q(sb.from('familiares_idosos').upsert({ user_id:fd.get('user'), idoso_id:fd.get('idoso'), parentesco:String(fd.get('parentesco')||'').trim()||null, responsavel_legal:fd.get('resp')==='on' }, { onConflict:'user_id,idoso_id' }));
+  toast('Vínculo salvo.'); abrirAba();
+};
+ACTS.delVinculo = async el => {
+  if(!confirm('Remover este vínculo? A pessoa deixará de ver este residente.')) return;
+  await q(sb.from('familiares_idosos').delete().eq('user_id',el.dataset.user).eq('idoso_id',el.dataset.idoso)); toast('Vínculo removido.'); abrirAba();
+};
+ACTS.salvarPerfil = async el => {
+  const box = el.closest('[data-perfil]'), g = n => box.querySelector(`[name=${n}]`), id = el.dataset.id;
+  const row = { nome:g('nome').value.trim() || 'Sem nome', telefone:g('telefone').value.trim() || null };
+  if(id !== S.user.id){ row.papel = g('papel').value; row.ativo = g('ativo').checked; }
+  await q(sb.from('perfis').update(row).eq('id', id)); toast('Perfil salvo.');
+};
+
+/* ---------- Financeiro (família x admin) ---------- */
+VIEWS.financeiro = () => S.perfil.papel==='admin' ? vFinAdmin() : vFinFamilia();
+async function vFinAdmin(){
+  await carregarIdosos();
+  let qr = sb.from('financeiro').select('*').order('competencia',{ascending:false}).limit(60);
+  if(S.finId) qr = qr.eq('idoso_id', S.finId);
+  const lista = await q(qr);
+  return `<form class="card" data-form="fin"><h2>Lançar mensalidade</h2>
+    <label>Residente<select name="idoso" required><option value="">— selecione —</option>${ativos().map(i=>`<option value="${i.id}">${esc(i.nome)}</option>`).join('')}</select></label>
+    <div class="grid2"><label>Mês de referência<input type="month" name="mes" required></label><label>Valor (R$)<input type="number" name="valor" step="0.01" min="0" required></label>
+    <label>Vencimento<input type="date" name="vencimento" required></label><label>Status<select name="status">${opts(ROT.status,'pendente')}</select></label></div>
+    <label>Link do boleto ou Pix (opcional)<input type="url" name="link" placeholder="https://…"></label>
+    <button class="btn full navy" type="submit">Salvar lançamento</button>
+    <p class="muted"><small>Se já existir lançamento do mesmo mês para o residente, ele será atualizado.</small></p></form>
+    <label>Filtrar por residente<select data-change="fin-filtro"><option value="">Todos</option>${S.idosos.map(i=>`<option value="${i.id}" ${i.id===S.finId?'selected':''}>${esc(i.nome)}</option>`).join('')}</select></label>
+    <h2>Lançamentos</h2>
+    ${lista.length ? lista.map(f=>`<div class="card"><div class="row"><b>${esc(nomeIdoso(f.idoso_id))}</b><span>${fmtMes(f.competencia)}</span><span>${money(f.valor)}</span><small>vence ${fmtData(f.vencimento)}</small></div>
+      <div class="row" style="margin-top:8px"><select data-change="fin-status" data-id="${f.id}" style="width:auto">${opts(ROT.status,f.status)}</select><button class="btn sm ghost" data-act="delFin" data-id="${f.id}">Excluir</button></div></div>`).join('') : '<div class="card muted">Nenhum lançamento.</div>'}`;
+}
+FORMS.fin = async (f, fd) => {
+  await q(sb.from('financeiro').upsert({ idoso_id:fd.get('idoso'), competencia:fd.get('mes')+'-01', valor:Number(fd.get('valor')), vencimento:fd.get('vencimento'), status:fd.get('status'), link_pagamento:safeUrl(fd.get('link'))||null }, { onConflict:'idoso_id,competencia' }));
+  toast('Lançamento salvo.'); abrirAba();
+};
+CHANGES['fin-filtro'] = el => { S.finId = el.value; abrirAba(); };
+CHANGES['fin-status'] = async el => { try{ await q(sb.from('financeiro').update({status:el.value}).eq('id',el.dataset.id)); toast('Status atualizado.'); }catch(e){ erro(e); } };
+ACTS.delFin = async el => { if(!confirm('Excluir este lançamento?')) return; await q(sb.from('financeiro').delete().eq('id',el.dataset.id)); toast('Lançamento excluído.'); abrirAba(); };
+
+/* ---------- Admin: painel ---------- */
+VIEWS.painel = async () => {
+  await carregarIdosos();
+  const hoje = hojeISO();
+  const [b7, hojeBol, ultimos, msgs, perfis, vincs, aceites] = await Promise.all([
+    q(sb.from('boletins').select('id').gte('data', diasAtras(7))),
+    q(sb.from('boletins').select('idoso_id').eq('data', hoje)),
+    q(sb.from('boletins').select('id,idoso_id,data').order('data',{ascending:false}).limit(8)),
+    q(sb.from('mensagens').select('*').order('criado_em',{ascending:false}).limit(20)),
+    q(sb.from('perfis').select('id,nome')),
+    q(sb.from('familiares_idosos').select('user_id,idoso_id')),
+    q(sb.from('consentimentos').select('user_id,idoso_id').eq('versao_termo', CONFIG.TERMO_VERSAO))
+  ]);
+  const ids = ultimos.map(b=>b.id);
+  const leit = ids.length ? await q(sb.from('leituras').select('item_id,user_id').eq('tipo','boletim').in('item_id', ids)) : [];
+  const nome = id => (perfis.find(p=>p.id===id)||{}).nome || '—';
+  const feitos = new Set(hojeBol.map(b=>b.idoso_id));
+  const semHoje = ativos().filter(i=>!feitos.has(i.id));
+  const ok = new Set(aceites.map(a=>a.user_id+'|'+a.idoso_id));
+  const semTermo = vincs.filter(v=>!ok.has(v.user_id+'|'+v.idoso_id));
+  const abertas = msgs.filter(m=>!m.respondida);
+  return `<div class="stats">
+    <div class="stat"><b>${b7.length}</b>boletins nos últimos 7 dias</div>
+    <div class="stat"><b>${semHoje.length}</b>residentes sem boletim hoje</div>
+    <div class="stat"><b>${abertas.length}</b>mensagens sem resposta</div>
+    <div class="stat"><b>${semTermo.length}</b>vínculos sem termo aceito</div></div>
+    ${semHoje.length?`<div class="card"><h3>Sem boletim hoje</h3><p>${semHoje.map(i=>esc(i.nome)).join(', ')}</p></div>`:''}
+    ${semTermo.length?`<div class="card"><h3>Sem termo aceito (versão atual)</h3><p>${semTermo.map(v=>esc(nome(v.user_id))+' → '+esc(nomeIdoso(v.idoso_id))).join('<br>')}</p></div>`:''}
+    <h2>Últimos boletins: quem leu</h2>
+    ${ultimos.length ? ultimos.map(b=>{ const n = new Set(leit.filter(l=>l.item_id===b.id).map(l=>l.user_id)).size; return `<div class="card"><div class="row"><b>${esc(nomeIdoso(b.idoso_id))}</b><span>${fmtData(b.data)}</span><span class="badge">${n} familiar(es) leram</span></div></div>`; }).join('') : '<div class="card muted">Sem boletins.</div>'}
+    <h2>Mensagens das famílias</h2>
+    ${msgs.length ? msgs.map(m=>`<div class="card ${m.respondida?'':'nova'}"><div class="row"><b>${esc(m.assunto)}</b><small>${esc(nome(m.user_id))} · ${fmtDataHora(m.criado_em)}</small>${m.respondida?'<span class="badge pago">Respondida</span>':'<span class="badge" style="background:#e0102a;color:#fff">Nova</span>'}</div><p>${esc(m.texto)}</p>
+      ${m.resposta?`<div class="resposta"><b>Sua resposta</b><p>${esc(m.resposta)}</p><small>${m.respondido_em?fmtDataHora(m.respondido_em):''}</small></div>`:''}
+      <form data-form="responder"><input type="hidden" name="id" value="${esc(m.id)}">
+        <label>${m.resposta?'Editar resposta':'Responder'}<textarea name="resposta" maxlength="2000" required>${esc(m.resposta||'')}</textarea></label>
+        <button class="btn sm navy" type="submit">${m.resposta?'Salvar resposta':'Enviar resposta'}</button>
+        ${m.respondida?'':`<button class="btn sm" type="button" data-act="respondida" data-id="${esc(m.id)}">Só marcar como respondida</button>`}
+      </form></div>`).join('') : '<div class="card muted">Nenhuma mensagem.</div>'}`;
+};
+FORMS.responder = async (f, fd) => {
+  const texto = String(fd.get('resposta')).trim();
+  if(!texto) return;
+  await q(sb.from('mensagens').update({ resposta:texto, respondida:true, respondido_em:new Date().toISOString() }).eq('id', fd.get('id')));
+  toast('Resposta enviada.'); await abrirAba(); atualizarAlerta();
+};
+ACTS.respondida = async el => { await q(sb.from('mensagens').update({respondida:true}).eq('id',el.dataset.id)); await abrirAba(); atualizarAlerta(); };
+
+/* ======================= EVENTOS ======================= */
+FORMS.login = async (f, fd) => {
+  const { error } = await sb.auth.signInWithPassword({ email:String(fd.get('email')).trim(), password:String(fd.get('senha')) });
+  if(error) throw error;
+  await loadAll();
+};
+FORMS.recuperar = async (f, fd) => {
+  if(fd.get('n1') !== fd.get('n2')) return toast('As senhas não conferem.','erro');
+  const { error } = await sb.auth.updateUser({ password:String(fd.get('n1')) });
+  if(error) throw error;
+  history.replaceState(null,'',location.pathname+location.search);
+  toast('Senha alterada.'); await loadAll();
+};
+FORMS.termo = async (f, fd) => {
+  if(fd.get('aceito') !== 'on') return toast('Marque a caixa para continuar.','erro');
+  await q(sb.from('consentimentos').insert(S.faltamTermo.map(id=>({ user_id:S.user.id, idoso_id:id, versao_termo:CONFIG.TERMO_VERSAO }))));
+  await loadAll();
+};
+ACTS.esqueci = async el => {
+  const email = String(($('#email')||{}).value||'').trim();
+  if(!email) return toast('Digite seu e-mail no campo acima.','erro');
+  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+  if(error) throw error;
+  toast('Se o e-mail estiver cadastrado, você receberá um link.');
+};
+ACTS.sair = async () => { pararAlerta(); await sb.auth.signOut(); S.perfil = null; telaLogin(); };
+ACTS.aba = el => { S.tab = el.dataset.tab; abrirAba(); };
+ACTS.recarregar = () => abrirAba();
+ACTS.fechar = () => fechar();
+CHANGES.idoso = el => { S.idosoId = el.value; abrirAba(); };
+
+document.addEventListener('submit', async e => {
+  const f = e.target.closest('form[data-form]'); if(!f) return;
+  e.preventDefault();
+  const h = FORMS[f.dataset.form]; if(!h) return;
+  const btn = f.querySelector('button[type=submit]'); if(btn) btn.disabled = true;
+  try{ await h(f, new FormData(f)); } catch(err){ erro(err); } finally { if(btn) btn.disabled = false; }
+});
+document.addEventListener('click', async e => {
+  const el = e.target.closest('[data-act]'); if(!el) return;
+  const h = ACTS[el.dataset.act]; if(!h) return;
+  if(el.tagName==='A') e.preventDefault();
+  try{ await h(el, e); } catch(err){ erro(err); }
+});
+document.addEventListener('change', async e => {
+  const el = e.target.closest('[data-change]'); if(!el) return;
+  const h = CHANGES[el.dataset.change]; if(!h) return;
+  try{ await h(el, e); } catch(err){ erro(err); }
+});
+
+sb.auth.onAuthStateChange(event => {
+  if(event === 'SIGNED_OUT') setTimeout(() => { const m = S.msgLogin; S.msgLogin = ''; S.perfil = null; telaLogin(m); }, 0);
+});
+
+(async function boot(){
+  try{
+    const h = location.hash || '';
+    const { data } = await sb.auth.getSession();
+    if(/type=recovery/.test(h) && data.session) return telaRecuperar();
+    if(!data.session) return telaLogin(/error_description|otp_expired/.test(h) ? 'O link expirou ou já foi usado. Peça um novo em "Esqueci minha senha".' : '');
+    await loadAll();
+  }catch(e){ erro(e); telaLogin('Não foi possível iniciar. Verifique a internet.'); }
+})();
+</script>
+</body>
+</html>
